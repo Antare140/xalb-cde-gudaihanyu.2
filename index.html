@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>古汉语书院·自由修习</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#1b1813;font-family:"KaiTi","STKaiti","楷体","Kaiti SC","Songti SC","SimSun",serif;color:#2b2622}
+#stage{position:absolute;left:50%;top:50%;width:540px;height:1080px;transform-origin:center center;overflow:hidden;
+ background:radial-gradient(ellipse at 30% 20%,#f8f0dc 0%,#efe2c4 60%,#e3d1aa 100%);box-shadow:0 0 40px rgba(0,0,0,.6)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:2px solid #2b2622;background:#fbf5e6;color:#2b2622;font-family:inherit;font-size:24px;
+ padding:10px 22px;border-radius:10px;cursor:pointer;box-shadow:0 4px 0 #2b2622;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #2b2622}
+.btn.red{background:#b23a2b;color:#fff8e8;border-color:#5a1a12;box-shadow:0 4px 0 #5a1a12}
+.btn.ghost{background:transparent;box-shadow:none;border-width:1px;font-size:20px;padding:6px 14px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.title-bar{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:2px solid #2b2622;background:rgba(43,38,34,.06);flex-shrink:0}
+.title-bar h2{font-size:30px;letter-spacing:4px}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 30px}
+.scroll::-webkit-scrollbar{width:4px}.scroll::-webkit-scrollbar-thumb{background:#8a7a60;border-radius:2px}
+/* 主菜单 */
+#menu{align-items:center;justify-content:center;text-align:center}
+#menu .mtitle{font-size:66px;letter-spacing:10px;line-height:1.2;font-weight:bold;text-shadow:3px 3px 0 rgba(178,58,43,.25)}
+#menu .msub{font-size:24px;margin:10px 0 6px;color:#6b5a44}
+#menu .mbook{font-size:19px;color:#8a7458;margin-bottom:30px}
+#menu .seal{width:110px;height:110px;margin:0 auto 26px;background:#b23a2b;color:#fff3dc;font-size:44px;line-height:1.1;display:flex;flex-wrap:wrap;
+ align-items:center;justify-content:center;padding:10px;border-radius:8px;transform:rotate(-6deg);box-shadow:0 0 0 4px #f3e9d2,0 0 0 6px #b23a2b}
+#menu .mbtns{display:flex;flex-direction:column;gap:18px;width:300px}
+#menu .mbtns .btn{font-size:28px;padding:14px}
+#menu .progressline{margin-top:28px;font-size:22px;color:#5a4a36}
+/* 地图 */
+.hud{display:flex;gap:10px;padding:10px 16px;flex-wrap:wrap;align-items:center;border-bottom:1px dashed #8a7458;flex-shrink:0}
+.chip{background:#fbf5e6;border:1px solid #8a7458;border-radius:20px;padding:4px 12px;font-size:19px}
+.chip b{color:#b23a2b}
+.node{width:100%;text-align:left;font:inherit;color:inherit;display:flex;align-items:center;gap:14px;background:#fbf5e6;border:2px solid #2b2622;border-radius:14px;padding:12px;margin-bottom:14px;cursor:pointer;position:relative;box-shadow:0 4px 0 rgba(43,38,34,.8)}
+.node:active{transform:translateY(2px)}
+.node .ng{width:74px;height:74px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff3dc;font-weight:bold}
+.node .ninfo{flex:1;min-width:0}
+.node .nname{display:block;font-size:26px;font-weight:bold}
+.node .ntopic{display:block;font-size:18px;color:#6b5a44;margin:2px 0 6px}
+.bar{display:block;height:10px;background:#e0d2b2;border-radius:5px;overflow:hidden;border:1px solid #a89470}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#b23a2b,#d9b44a)}
+.nmast{display:block;font-size:16px;color:#6b5a44;margin-top:4px}
+.mapfoot{display:flex;gap:10px;padding:12px 16px;border-top:2px solid #2b2622;flex-shrink:0;justify-content:space-between}
+.mapfoot .btn{font-size:21px;padding:8px 16px;margin-left:auto}
+/* 开卷提要 */
+#intro .scroll{display:flex;flex-direction:column;align-items:center}
+.bigseal{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:84px;color:#fff3dc;margin:16px 0 10px;box-shadow:0 0 0 6px #f3e9d2,0 0 0 9px #2b2622}
+.ibox{width:100%;background:#fbf5e6;border:2px solid #2b2622;border-radius:12px;padding:16px 18px;margin-top:16px}
+.ibox h3{font-size:24px;color:#b23a2b;margin-bottom:10px}
+.ibox li{font-size:21px;line-height:1.6;margin-left:22px;margin-bottom:4px}
+/* 自由练习 */
+.practice-meta{padding:16px 22px;background:#2b2622;color:#f3e9d2;flex-shrink:0}
+.practice-line{display:flex;justify-content:space-between;gap:12px;font-size:19px;margin-bottom:10px}
+.practice-meta .bar{background:#5a4a36;border-color:#8a7458}
+.qpanel{padding:24px 20px 32px;min-height:0}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.qtag{background:#b23a2b;color:#fff3dc;font-size:18px;padding:3px 12px;border-radius:4px}
+.qtext{font-size:27px;line-height:1.5;margin-bottom:14px;min-height:80px}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{border:2px solid #2b2622;background:#fbf5e6;border-radius:10px;padding:12px 16px;font-size:23px;line-height:1.35;text-align:left;font-family:inherit;color:#2b2622;cursor:pointer;box-shadow:0 3px 0 #2b2622;min-height:62px}
+.opt:active{transform:translateY(2px)}
+.opt.right{background:#5d8a5a;color:#fff;border-color:#2f4f2c}
+.opt.wrong{background:#b23a2b;color:#fff;border-color:#5a1a12}
+.opt.sel{background:#d9b44a}
+.opt.done{background:#5d8a5a;color:#fff;border-color:#2f4f2c;pointer-events:none}
+.jrow{display:flex;gap:20px;margin-top:20px}
+.jrow .opt{flex:1;text-align:center;font-size:32px;padding:26px 10px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mgrid .opt{text-align:center;font-size:21px;padding:10px 8px;min-height:70px;display:flex;align-items:center;justify-content:center}
+.mhint{font-size:17px;color:#6b5a44;margin-bottom:8px}
+.fb{display:none;flex-direction:column;background:#f3e9d2;border:2px solid #8a7458;border-radius:12px;padding:18px 20px}
+.plain{color:#305e47;border-bottom:1px dashed #ad9977;padding-bottom:8px;margin-bottom:8px}
+.fb.on{display:flex}
+.fb .fbt{font-size:32px;font-weight:bold;margin-bottom:6px}
+.fb .fbt.ok{color:#3f6e3b}.fb .fbt.bad{color:#b23a2b}
+.fb .fbans{font-size:22px;background:#fbf5e6;border-left:6px solid #b23a2b;padding:10px 12px;margin:8px 0;line-height:1.5}
+.fb .fbe{font-size:22px;line-height:1.6;padding:4px 2px}
+.fb .fbe b{color:#b23a2b}
+.fb .btn{align-self:center;margin-top:16px;width:260px;font-size:28px}
+/* 结算 */
+#result{align-items:center;justify-content:center;text-align:center;padding:30px}
+#result .rt{font-size:48px;font-weight:bold;letter-spacing:6px}
+#result .rinfo{font-size:23px;line-height:1.8;background:#fbf5e6;border:2px solid #2b2622;border-radius:12px;padding:14px 24px;margin:18px 0 24px;max-height:410px;overflow-y:auto;width:100%}
+#result .rbtns{display:flex;flex-direction:column;gap:16px;width:300px}
+/* 藏书阁 */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;flex-shrink:0;border-bottom:1px dashed #8a7458}
+.tabs::-webkit-scrollbar{height:0}
+.tab{flex-shrink:0;padding:6px 14px;border:1px solid #2b2622;border-radius:16px;font-size:19px;background:#fbf5e6;cursor:pointer}
+.tab.on{background:#2b2622;color:#f3e9d2}
+.card{background:#fbf5e6;border:2px solid #2b2622;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.card .cq{font-size:21px;line-height:1.5;font-weight:bold}
+.card .ca{font-size:20px;color:#3f6e3b;margin:6px 0;line-height:1.5}
+.card .ce{font-size:19px;line-height:1.6;color:#4a3f33}
+.card .cw{font-size:16px;color:#b23a2b;float:right}
+.empty{text-align:center;color:#8a7458;font-size:22px;margin-top:60px}
+.libsum{font-size:19px;color:#5a4a36;padding:8px 16px 0}
+/* 帮助 */
+.help p{font-size:21px;line-height:1.7;margin-bottom:10px}
+.help h3{font-size:24px;color:#b23a2b;margin:14px 0 6px}
+#toast{position:absolute;left:50%;top:120px;transform:translateX(-50%);background:#2b2622;color:#f3e9d2;padding:10px 22px;border-radius:24px;font-size:21px;z-index:60;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="stage">
+
+ <!-- 主菜单 -->
+ <div class="screen on" id="menu">
+  <div class="seal">古汉<br>语院</div>
+  <div class="mtitle">古汉语书院</div>
+  <div class="msub">—— 自由修习 ——</div>
+  <div class="mbook">依王宁主编《古代汉语》知识体系编排</div>
+  <div class="mbtns">
+   <button class="btn red" data-go="map">自由练习</button>
+   <button class="btn" data-go="library">藏书阁</button>
+   <button class="btn" data-go="wrong">错题本</button>
+   <button class="btn" data-go="help">修习说明</button>
+   <button class="btn ghost" id="sndBtn">音效：开</button>
+  </div>
+  <div class="progressline" id="menuProgress"></div>
+ </div>
+
+ <!-- 地图 -->
+ <div class="screen" id="map">
+  <div class="title-bar"><button class="btn ghost" data-go="menu">返回</button><h2>选择专题</h2><span style="width:70px"></span></div>
+  <div class="hud" id="mapHud"></div>
+  <div class="scroll" id="mapList"></div>
+  <div class="mapfoot">
+   <button class="btn" data-go="library">藏书阁</button>
+  </div>
+ </div>
+
+ <!-- 开卷提要 -->
+ <div class="screen" id="intro">
+  <div class="title-bar"><button class="btn ghost" data-go="map">返回</button><h2 id="inTitle"></h2><span style="width:70px"></span></div>
+  <div class="scroll">
+   <div class="bigseal" id="inSeal"></div>
+   <div style="font-size:24px" id="inTopic"></div>
+   <div class="ibox"><h3>开卷提要</h3><ul id="inList"></ul></div>
+   <div class="ibox" id="inStat" style="font-size:21px;line-height:1.7"></div>
+   <button class="btn red" style="margin-top:24px;width:300px;font-size:30px" id="inGo">开始练习</button>
+  </div>
+ </div>
+
+ <!-- 自由练习 -->
+ <div class="screen" id="practice">
+  <div class="title-bar"><button class="btn ghost" id="pBack">返回</button><h2>自由练习</h2><span style="width:70px"></span></div>
+  <div class="practice-meta">
+   <div class="practice-line"><span id="pTopic"></span><span id="pProgress"></span></div>
+   <div class="bar" aria-hidden="true"><i id="pBar"></i></div>
+  </div>
+  <div class="scroll qpanel">
+   <div class="qhead"><span class="qtag" id="qtag"></span></div>
+   <div class="qtext" id="qtext"></div>
+   <div id="qbody"></div>
+   <div class="fb" id="fb">
+    <div class="fbt" id="fbt" role="status"></div>
+    <div class="fbans" id="fbans"></div>
+    <div class="fbe" id="fbe"></div>
+    <button class="btn red" id="fbNext">下一题</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- 练习小结 -->
+ <div class="screen" id="result">
+  <div class="rt">练习完成</div>
+  <div class="rinfo" id="rInfo"></div>
+  <div class="rbtns">
+   <button class="btn red" id="rAgain">再练一组</button>
+   <button class="btn" id="rWrong">去错题本</button>
+   <button class="btn" data-go="map">选择其他专题</button>
+  </div>
+ </div>
+
+ <!-- 藏书阁 -->
+ <div class="screen" id="library">
+  <div class="title-bar"><button class="btn ghost" id="libBack">返回</button><h2>藏书阁</h2><span style="width:70px"></span></div>
+  <div class="tabs" id="libTabs"></div>
+  <div class="libsum" id="libSum"></div>
+  <div class="scroll" id="libList"></div>
+ </div>
+
+ <!-- 错题本 -->
+ <div class="screen" id="wrong">
+  <div class="title-bar"><button class="btn ghost" id="wrBack">返回</button><h2>错题本</h2><button class="btn red" style="font-size:19px;padding:6px 12px" id="wrGo">错题重练</button></div>
+  <div class="libsum" id="wrSum"></div>
+  <div class="scroll" id="wrList"></div>
+ </div>
+
+ <!-- 说明 -->
+ <div class="screen" id="help">
+  <div class="title-bar"><button class="btn ghost" data-go="menu">返回</button><h2>修习说明</h2><span style="width:70px"></span></div>
+  <div class="scroll help">
+   <h3>一、任选专题</h3>
+   <p>九座书院和综合练习从一开始就全部开放。你可以按需要选专题，也可以从九院题库随机抽题，不用按顺序练习。</p>
+   <h3>二、按自己的节奏作答</h3>
+   <p>练习不限时，答错也能继续。每题答完即可查看答案和讲解。连连看先选一项，再选另一列对应的一项。</p>
+   <h3>三、复习与错题重练</h3>
+   <p>藏书阁的全部知识卡可直接翻阅。错题自动加入错题本，之后答对即可移出。练习记录会保存在当前浏览器。</p>
+  </div>
+ </div>
+
+ <div id="toast"></div>
+</div>
+
+<script>
+/* ======================= 题库 =======================
+ c: ['c', 题干, [选项], 正确下标, 讲解]
+ j: ['j', 题干, true/false, 讲解]
+ m: ['m', 题目, [[左,右],...], 讲解]
+====================================================== */
+const CH=[
+{name:'说文书院',topic:'汉字·六书·用字',glyph:'讹',color:'#3a5a40',
+ intro:['汉字属于表意文字体系，可以“因形求义”','六书：象形、指事、会意、形声、转注、假借','形体演变：甲骨文→金文→小篆→隶书→楷书，隶变是古今文字分水岭','分清古今字、异体字、通假字、繁简字四种用字现象','王宁先生创建“汉字构形学”，以构件分析汉字结构'],
+ qs:[
+ ['c','《说文解字》的作者是谁？',['许慎','段玉裁','扬雄','刘熙'],0,'东汉<b>许慎</b>著《说文解字》，收字9353个，首创部首编排法，是第一部系统分析字形、考究字源的字书。'],
+ ['c','《说文解字》一共分为多少个部首？',['214部','540部','189部','206部'],1,'《说文》分<b>540部</b>，始于“一”终于“亥”。后来《康熙字典》为214部。'],
+ ['m','六书连连看：把字和它的造字法配对',[['日','象形'],['上','指事'],['休','会意'],['江','形声']],'象形描摹物体形状；指事用抽象符号或在象形字上加标记；会意组合两个以上的字表示新义（人倚木为“休”）；形声由形旁和声旁构成。'],
+ ['c','“本”“末”“刃”三个字，按六书属于哪一类？',['象形','指事','会意','形声'],1,'在“木”下加一横指树根为“本”，在上为“末”；在“刀”口加一点为“刃”。都是在象形字上加指示符号，属<b>指事</b>。'],
+ ['c','许慎在《说文·叙》中用哪两个字作为“转注”的例字？',['令、长','考、老','武、信','日、月'],1,'<div class=plain><strong>白话：</strong>按一种常见的理解，“转注”是把意义相通、可以互相解释的字归在一起，如“考”和“老”。“假借”是一个词原本没有专用的字，就借读音相同或相近的字来写，如“令”和“长”。</div>“转注者，建类一首，同意相受，<b>考老</b>是也。”“假借者，本无其字，依声托事，令长是也。”'],
+ ['j','汉字属于表意文字体系，字形与意义有密切联系。',true,'汉字是<b>表意体系</b>的文字，“因形求义”是阅读古书、探求本义的重要方法。'],
+ ['c','汉字形体演变中，古文字和今文字的分水岭是什么？',['金文出现','小篆统一','隶变','楷书形成'],2,'<b>隶变</b>打破了古文字的象形性，使汉字笔画化。演变顺序：甲骨文→金文→小篆→隶书→楷书。'],
+ ['c','甲骨文最早是在哪一年被发现并认出来的？',['1899年','1911年','1928年','1840年'],0,'<b>1899年</b>王懿荣在中药“龙骨”上发现甲骨文，主要出土于河南安阳殷墟，是商代后期的文字。'],
+ ['m','古今字配对：古字和后起的今字',[['莫','暮'],['然','燃'],['要','腰'],['责','债']],'古今字是同一个词在不同时代用不同的字记录。先造的为古字，后造的为今字，今字多是在古字上加偏旁分化出来的。'],
+ ['c','“旦日不可不蚤自来谢项王”中，“蚤”和“早”是什么关系？',['古今字','异体字','通假字','繁简字'],2,'<div class=plain><strong>白话：</strong>明天你一定要早点亲自来向项王赔罪。“谢”在这里是道歉，不是道谢。</div>本来有“早”字，却借用音同音近的“蚤”来代替，叫<b>通假</b>。通假字和本字意义上没有关系。'],
+ ['c','下列哪一组是异体字？',['泪—淚','莫—暮','蚤—早','后—後'],0,'<b>异体字</b>音义完全相同、只是形体不同，任何场合都能互换。“莫—暮”是古今字，“蚤—早”是通假字，“后—後”是简化时合并的繁简关系。'],
+ ['j','简化字“发”对应繁体“發”“髮”两个字，读古书时要注意区分。',true,'一简对多繁要特别注意：发（發/髮）、后（后/後）、云（云/雲）、谷（谷/穀）等，在古书里意义各不相同。'],
+ ['c','形声字“江”“河”中，三点水“氵”起什么作用？',['提示读音','表示意义类别','纯粹装饰','区别声调'],1,'形旁（义符）表示<b>意义类属</b>，声旁（音符）提示读音。形声字在汉字中占绝大多数。'],
+ ['c','“止戈为武”，按六书“武”属于哪一类？',['象形','指事','会意','假借'],2,'<div class=plain><strong>白话：</strong>“止戈为武”把“武”解释为制止战争。这是古人对“武”的一种解释。</div>由两个以上的字组合表示新义的是<b>会意字</b>，《说文·叙》举的例字正是“武、信”。'],
+ ['c','王宁先生创建的汉字构形学中，组成汉字的结构单位叫什么？',['笔画','构件','音节','词素'],1,'汉字构形学认为汉字由<b>构件</b>按一定模式组合而成，构件按功能可分为表形、表义、示音、标示等。']
+]},
+{name:'辨义书院',topic:'词汇·古今词义',glyph:'歧',color:'#4a5a7a',
+ intro:['古汉语以单音词为主，今天的双音词在古书里常是两个词','古今词义变化：扩大、缩小、转移、感情色彩变化','本义是与字形相贴切的意义，由本义发展出引申义','同义词要辨析范围、程度、侧重点的差别','联绵词两字一义不能拆开；偏义复词只取一个字的意义'],
+ qs:[
+ ['m','古今词义变化连连看',[['河','词义扩大'],['臭','词义缩小'],['走','词义转移'],['爪牙','褒义变贬义']],'“河”本专指黄河，后泛指河流（扩大）；“臭”本指一切气味，后专指臭味（缩小）；“走”本义是跑，今义是行走（转移）；“爪牙”古指得力助手，今为贬义。'],
+ ['c','“两股战战，几欲先走”中“走”是什么意思？',['行走','跑','离开','走漏'],1,'<div class=plain><strong>白话：</strong>两条大腿直打哆嗦，几乎想抢先跑掉。“股”指大腿，“战战”是发抖的样子。</div>“走”古义是<b>跑</b>，古人说“行”才是今天的走。“走”的意义发生了转移。'],
+ ['c','“率妻子邑人来此绝境”中“妻子”指的是？',['妻子','妻子和儿女','子女','女子'],1,'<div class=plain><strong>白话：</strong>带着妻子、儿女和同乡来到这个与外界隔绝的地方。“绝境”不是说走投无路。</div>古汉语以单音词为主，“妻子”是两个词：<b>妻</b>和<b>子（儿女）</b>。'],
+ ['c','“涕泗横流”中“涕”指什么？',['鼻涕','眼泪','口水','汗水'],1,'<div class=plain><strong>白话：</strong>眼泪和鼻涕一起往下流。</div>“涕”古义是<b>眼泪</b>，“泗”才是鼻涕。后来“涕”的意义转移为鼻涕。'],
+ ['j','古代汉语的词汇以单音词为主，复音词占少数。',true,'古汉语<b>以单音词为主</b>，阅读时不能把古书中的两个单音词误当成现代的一个双音词。'],
+ ['c','下列哪个是叠韵联绵词？',['参差','踟蹰','窈窕','匍匐'],2,'<div class=plain><strong>白话：</strong>“窈窕”可形容女子文静美好；“参差”是不整齐，“踟蹰”是犹豫不前，“匍匐”是趴着爬行。</div>联绵词两个音节表示一个意义，不能拆开解释。<b>窈窕</b>、逍遥、崔嵬是叠韵；参差、踟蹰、匍匐是双声。'],
+ ['c','“昼夜勤作息”中的“作息”属于什么？',['同义复词','偏义复词','联绵词','叠音词'],1,'<div class=plain><strong>白话：</strong>白天黑夜都在辛勤干活。这里的“息”不表示休息。</div><b>偏义复词</b>由两个意义相关或相反的字组成，只取其中一个字的意义，这里只取“作”（劳作）。'],
+ ['c','关于“本义”，下面哪种说法正确？',['本义就是最常用的意义','本义是字形所反映、有文献佐证的意义','本义是现代汉语中的意义','本义就是假借义'],1,'<b>本义</b>是与字形相贴切、并有文献用例证明的词义；由本义发展出来的叫引申义。'],
+ ['c','从本义出发，向不同方向分别引申出多个意义，这种方式叫？',['连锁式引申','辐射式引申','假借','反训'],1,'引申方式主要有<b>辐射式</b>（一个中心向多个方向）和<b>连锁式</b>（甲→乙→丙依次引申），实际中常常综合出现。'],
+ ['m','同义词辨析：程度不同的词',[['饥','一般的吃不饱'],['饿','严重饥饿'],['疾','一般的病'],['病','重病']],'<div class=plain><strong>白话：</strong>“疾甚曰病”就是说，病得很重才叫“病”。</div>古代“饥”指吃不饱，“饿”指严重挨饿、有生命危险；“疾”是一般的病，“病”是重病，所以有“疾甚曰病”的说法。'],
+ ['c','古代“恭”和“敬”的区别是什么？',['恭重外貌，敬重内心','恭重内心，敬重外貌','完全相同','恭用于君，敬用于民'],0,'<b>恭</b>偏重容貌态度，<b>敬</b>偏重内心严肃。辨析同义词要从范围、程度、侧重点等方面入手。'],
+ ['c','“齐国虽褊小，吾何爱一牛”中“爱”是什么意思？',['喜爱','吝惜','爱护','爱情'],1,'<div class=plain><strong>白话：</strong>齐国虽然地方小，我怎么会舍不得一头牛呢？</div>“爱”在古代常有<b>吝惜、舍不得</b>的意思，这是读古书时必须注意的古义。'],
+ ['j','同源词是指音近义通、由同一个语源派生出来的一组词。',true,'<b>同源词</b>音近义通、有共同来源。探求词源是章黄学派训诂学的重要内容。'],
+ ['c','“见不善如探汤”中“汤”的本义是？',['菜汤','热水','药汤','姓氏'],1,'<div class=plain><strong>白话：</strong>看到不好的事，就像把手伸进滚烫的水里一样，赶紧缩回来。意思是要马上远离坏事。“赴汤蹈火”就是奔向开水、踏进烈火，比喻不怕危险。</div>“汤”本义是<b>热水</b>，“赴汤蹈火”的“汤”也是热水。'],
+ ['c','“牺牲玉帛，弗敢加也”中“牺牲”指什么？',['为正义舍命','祭祀用的牲畜','放弃利益','战死的人'],1,'<div class=plain><strong>白话：</strong>祭祀时用的牲畜、玉器和丝织品，我不敢向神灵虚报数量。</div>“牺牲”古指<b>祭祀用的纯色完整的牲畜</b>，后来词义转移为舍弃生命。']
+]},
+{name:'章句书院',topic:'语法·活用与句式',glyph:'乱',color:'#7a4a2a',
+ intro:['词类活用：使动、意动、为动、名词作状语、名词用作动词','使动＝使宾语怎么样；意动＝认为宾语怎么样','判断句常用“……者，……也”，先秦一般不用系词“是”','被动句标志：为、为……所、见、于、被','宾语前置：疑问代词作宾语、否定句代词作宾语、用“之/是”提宾'],
+ qs:[
+ ['m','词类活用连连看',[['项伯杀人，臣活之','使动用法'],['孔子登东山而小鲁','意动用法'],['豕人立而啼','名词作状语'],['左右欲刃相如','名词用作动词']],'<div class=plain><strong>白话：</strong>① 项伯杀了人，我救了他。<br>② 孔子登上东山，觉得鲁国很小。<br>③ 野猪像人一样站起来叫。<br>④ 侍从们想用刀杀掉蔺相如。</div>“活之”使他活；“小鲁”认为鲁国小；“人立”像人一样站立；“刃”用刀杀。'],
+ ['c','“焉用亡郑以陪邻”中“亡”是什么用法？',['意动','使动','为动','名词作状语'],1,'<div class=plain><strong>白话：</strong>为什么要灭掉郑国，来增加邻国晋国的实力呢？“陪”在这里是增加的意思。</div>“亡郑”就是使郑国灭亡。<b>使动用法</b>：主语使宾语怎么样。'],
+ ['c','“吾妻之美我者，私我也”中“美”是什么用法？',['使动','意动','名词用作动词','形容词作名词'],1,'<div class=plain><strong>白话：</strong>我妻子觉得我长得好看，是因为她偏爱我。</div>“美我”就是认为我美。<b>意动用法</b>：主语认为宾语怎么样，表示主观看法。'],
+ ['c','“等死，死国可乎”中“死国”的意思是？',['使国家灭亡','为国家而死','在国内死去','认为国家死了'],1,'<div class=plain><strong>白话：</strong>同样都是死，为国事而死，好吗？“等”是同样的意思。</div>这是<b>为动用法</b>：主语为了宾语而施行动作，“死国”即为国而死。'],
+ ['c','“群臣吏民能面刺寡人之过者”中“面”的意思是？',['脸','当面','面对','表面'],1,'<div class=plain><strong>白话：</strong>大臣、官吏和百姓中，能当面指出我过错的人。“寡人”是国君对自己的称呼。</div>名词<b>作状语</b>，表示动作的方式：当面指责。'],
+ ['c','“何陋之有”属于什么句式？',['判断句','被动句','宾语前置','定语后置'],2,'<div class=plain><strong>白话：</strong>有什么简陋的呢？“何陋”就是“什么简陋之处”。“唯利是图”是只图利益，“唯命是从”是只听命令行事。</div>用“之”复指提前的宾语，即“有何陋”。类似的还有“唯利是图”“唯命是从”，都是<b>宾语前置</b>。'],
+ ['c','“古之人不余欺也”中宾语前置的条件是？',['疑问句中疑问代词作宾语','否定句中代词作宾语','用“之”字提宾','介词宾语前置'],1,'<div class=plain><strong>白话：</strong>古人没有骗我啊！“余”就是“我”。</div><b>否定句中代词作宾语</b>常放在动词前：“不余欺”即“不欺余”。'],
+ ['c','“吾谁欺？欺天乎？”中“吾谁欺”是什么语序？',['正常语序','疑问代词宾语前置','被动句','省略句'],1,'<div class=plain><strong>白话：</strong>我能骗谁呢？难道能骗得了上天吗？</div>疑问句中<b>疑问代词作宾语</b>通常前置：“谁欺”即“欺谁”。'],
+ ['j','先秦汉语的判断句一般不用系词“是”，常用“……者，……也”的格式。',true,'<div class=plain><strong>白话：</strong>“陈胜者，阳城人也”就是“陈胜是阳城人”。原文没有“是”，翻成白话时可以加上。</div>例如“陈胜者，阳城人也”。先秦的“是”多是指示代词，系词“是”到后来才普遍使用。'],
+ ['c','“是社稷之臣也”中“是”的词性是？',['系词','指示代词“这”','形容词“正确”','语气助词'],1,'<div class=plain><strong>白话：</strong>这是鲁国的臣属。句首的“是”只对应白话里的“这”。</div>原句没有用“是”来连接前后两部分，句末的“也”表示判断。'],
+ ['c','下面哪一句<b>不是</b>被动句？',['信而见疑，忠而被谤','而君幸于赵王','青，取之于蓝','吾属今为之虏矣'],2,'<div class=plain><strong>白话：</strong>“信而见疑，忠而被谤”：为人诚信却被怀疑，尽忠却被诽谤。<br>“而君幸于赵王”：您受到赵王的宠爱。<br>“青，取之于蓝”：靛青这种染料是从蓝草中提取的。<br>“吾属今为之虏矣”：我们这些人现在要被他俘虏了。</div>“取之于蓝”是介宾短语后置，“于”表示“从”。其余分别用“见/被”“于”“为”表示被动。'],
+ ['c','“马之千里者”属于什么句式？',['宾语前置','定语后置','状语后置','主谓倒装'],1,'<div class=plain><strong>白话：</strong>能一天跑一千里的马。“千里”说的是马能跑多远。</div>即“千里之马”，用“之……者”格式使<b>定语后置</b>。'],
+ ['c','“甚矣，汝之不惠”属于什么句式？',['主谓倒装','宾语前置','定语后置','被动句'],0,'<div class=plain><strong>白话：</strong>你也太不聪明了！“惠”同“慧”，是聪明的意思。</div>为了强调谓语“甚矣”而把它提前，正常语序是“汝之不惠甚矣”，属<b>主谓倒装</b>。'],
+ ['j','“晋军函陵”中“军”是名词用作动词，意思是“驻军”。',true,'<div class=plain><strong>白话：</strong>晋国的军队驻扎在函陵。</div>名词后面直接跟处所名词时，常常<b>活用为动词</b>。'],
+ ['c','“邑人奇之”中“奇”是什么用法？',['使动','意动','为动','名词作状语'],1,'<div class=plain><strong>白话：</strong>同乡的人都觉得他很不寻常。</div>“奇之”是认为他奇异，属形容词的<b>意动用法</b>。']
+]},
+{name:'虚字书院',topic:'虚词·代词',glyph:'虚',color:'#5a4a6a',
+ intro:['“之”：代词、结构助词、取消句子独立性、动词“往”','“其”：代词，也可表推测、反问、祈使','兼词：诸＝之于/之乎，焉＝于此，盍＝何不，叵＝不可','“也”表静态判断，“矣”表动态变化','人称代词：吾我余予朕／汝尔若而乃／之其彼'],
+ qs:[
+ ['m','兼词连连看',[['诸','之于 / 之乎'],['焉','于此'],['盍','何不'],['叵','不可']],'<div class=plain><strong>白话：</strong>“投诸”就是“把它扔到……”，“有诸”就是“有这回事吗”；“焉”可指“在那里”，“盍”是“为什么不”，“叵”是“不可以”。</div>兼词同时兼有两个词的意义和作用，读音上常是两个字的合音。'],
+ ['c','“师道之不传也久矣”中“之”的作用是？',['代词','动词“往”','取消句子独立性','宾语前置标志'],2,'<div class=plain><strong>白话：</strong>跟从老师学习的风气，已经很久没有流传下来了。</div>“之”用在主谓之间，<b>取消句子独立性</b>，让“师道不传”变成整个句子的主语。'],
+ ['c','“吾欲之南海”中“之”是什么意思？',['他','的','往、到','这'],2,'<div class=plain><strong>白话：</strong>我想去南海。</div>“之”本义是<b>往、到</b>，可作动词。'],
+ ['c','“积土成山，风雨兴焉”中“焉”相当于？',['于此','何','乎','然'],0,'<div class=plain><strong>白话：</strong>泥土堆积成山，风雨就从那里兴起。</div>“焉”作兼词，相当于“<b>于此</b>（在那里）”。'],
+ ['c','“苛政猛于虎也”中“于”表示什么？',['在','向','比','被'],2,'<div class=plain><strong>白话：</strong>残酷的统治比老虎还凶猛。</div>介词“于”可以引进比较的对象，相当于“<b>比</b>”。'],
+ ['c','“吾其还也”中“其”表示什么？',['第三人称','反问','商量、祈使语气','推测'],2,'<div class=plain><strong>白话：</strong>我们还是回去吧。</div>“其”让这句话带有商量的口气，类似今天说的“还是……吧”。'],
+ ['c','“而翁归，自与汝复算耳”中“而”是什么？',['连词','第二人称代词','第三人称代词','语气词'],1,'<div class=plain><strong>白话：</strong>等你爹回来，自然会再跟你算账。</div>“而”可作<b>第二人称代词</b>，“而翁”就是你的父亲。第二人称还有汝、女、尔、若、乃。'],
+ ['m','人称代词连连看',[['余','第一人称'],['尔','第二人称'],['彼','第三人称'],['朕','秦以后皇帝自称']],'<div class=plain><strong>白话：</strong>“余”是我，“尔”是你，“彼”可以指他或那个人。“朕”也是我。</div>“朕”在先秦是一般的第一人称，从秦始皇开始成为皇帝专用的自称。'],
+ ['c','“所”字结构（所+动词）的语法性质是？',['谓词性','名词性','副词性','介词性'],1,'<div class=plain><strong>白话：</strong>“所欲”就是想要的东西，“所恶”就是讨厌的东西。</div>“所+动词”构成<b>名词性</b>结构，表示动作的对象，如“所欲”“所恶”。'],
+ ['c','句首语气词“夫”的作用是？',['表疑问','发语，引起议论','表感叹','表完成'],1,'<div class=plain><strong>白话：</strong>“夫战，勇气也”就是说，打仗靠的是勇气。“夫”用来引出话题，可以不单独翻译。</div>这里的“夫”读 fú，不是指丈夫。'],
+ ['c','句末语气词“也”和“矣”的主要区别是？',['也表静态判断，矣表动态变化','也表疑问，矣表感叹','两者完全相同','也表将来，矣表现在'],0,'“也”多用于判断、肯定，表<b>静态</b>；“矣”相当于“了”，表示已然或将然的<b>变化</b>。'],
+ ['c','“投诸渤海之尾”中“诸”相当于？',['之于','之乎','众多','于此'],0,'<div class=plain><strong>白话：</strong>把这些土石扔到渤海的尽头。“有诸？”则是问“有这回事吗？”</div>“诸”在句中常是“<b>之于</b>”的合音，在句末常是“之乎”的合音，如“有诸？”'],
+ ['j','“作《师说》以贻之”中的“以”是连词，表示目的，相当于“来”。',true,'<div class=plain><strong>白话：</strong>我写了《师说》来送给他。“贻”是赠送，“之”指李蟠。</div>“以”作连词可以表示<b>目的</b>，相当于“来、用来”。'],
+ ['c','“今其智乃反不能及”中“乃”的意思是？',['你的','竟然','才','于是'],1,'<div class=plain><strong>白话：</strong>如今这些士大夫的见识，竟然反倒比不上那些巫医、乐师和工匠。</div>“乃”作副词可表示出乎意料，即“<b>竟然</b>”；也可表示“才”“就是”，还可作第二人称代词“你的”。'],
+ ['c','“学而不思则罔”中“则”表示什么关系？',['转折','承接，相当于“就”','并列','判断'],1,'<div class=plain><strong>白话：</strong>只学习却不思考，就会感到迷惑。</div>“则”相当于“就”，引出前面那种做法带来的结果。']
+]},
+{name:'声韵书院',topic:'音韵·注音·四声',glyph:'声',color:'#2a6a6a',
+ intro:['反切：上字取声母，下字取韵母和声调','中古四声：平、上、去、入；格律中上去入为仄','《切韵》（隋·陆法言）→《广韵》（宋·206韵）','钱大昕：古无轻唇音、古无舌上音','通假的条件是音同音近，“以声求义”是清儒的大突破'],
+ qs:[
+ ['c','“东，德红切”中，“德”提供的是什么？',['声母','韵母','声调','韵母和声调'],0,'<div class=plain><strong>白话：</strong>“东，德红切”是说，用“德”的声母，配上“红”的韵母和声调，拼出“东”的古代读音。</div>反切看的是当时的读音。古代“东”和“红”都是平声，今天普通话里一个读第一声，一个读第二声。'],
+ ['m','古代注音方法连连看',[['读若','用音近的字比况'],['直音','用同音字注音'],['反切','两个字拼合注音'],['譬况','描写发音的方法']],'反切出现前主要用读若、直音、譬况，反切的发明是注音史上的一大进步。'],
+ ['c','中古汉语的四声是？',['阴平、阳平、上声、去声','平、上、去、入','平、仄、入、舒','宫、商、角、徵'],1,'中古四声为<b>平上去入</b>。普通话中入声已经消失，分别归入其他声调。'],
+ ['c','格律诗中的“仄声”包括哪些？',['平声和上声','上声、去声、入声','只有入声','阴平和阳平'],1,'平声为平，<b>上、去、入</b>三声为仄。'],
+ ['c','隋代陆法言编写的韵书是？',['《广韵》','《切韵》','《集韵》','《中原音韵》'],1,'<b>《切韵》</b>成书于隋仁寿元年（601年），原书已失传；宋代《广韵》是在它基础上增订而成的。'],
+ ['c','宋代《广韵》共分为多少韵？',['106韵','206韵','36韵','19韵'],1,'《广韵》<b>206韵</b>；平水韵106韵；“三十六字母”是声母系统；《中原音韵》分19个韵部。'],
+ ['c','提出“古无轻唇音”“古无舌上音”的清代学者是？',['顾炎武','钱大昕','段玉裁','戴震'],1,'<b>钱大昕</b>考证上古没有轻唇音（f类），都读作重唇音（b、p类）；舌上音也读作舌头音。'],
+ ['j','双声是两个字声母相同，叠韵是两个字韵母（韵部）相同。',true,'如“参差”双声，“窈窕”叠韵。双声叠韵是辨识联绵词和通假字的重要线索。'],
+ ['c','元代周德清《中原音韵》反映了什么重要语音变化？',['产生轻唇音','入派三声','出现鼻音韵尾','增加入声'],1,'《中原音韵》中入声字分别派入平、上、去三声，即“<b>入派三声</b>”，反映当时北方话入声已经消失。'],
+ ['c','清初开创古音学、把古韵分为十部的学者是？',['顾炎武','江永','王念孙','章太炎'],0,'<b>顾炎武</b>《音学五书》分古韵十部，后经江永、段玉裁、王念孙、江有诰、章太炎、黄侃等人不断细分。'],
+ ['c','唐宋时代代表声母的“三十六字母”，相传源自谁？',['陆法言','守温','沈约','周德清'],1,'相传唐末僧人<b>守温</b>创制三十字母，宋人增订为三十六字母。'],
+ ['j','《诗经》押韵今天读来有时不和谐，是因为语音古今发生了变化。',true,'<div class=plain><strong>白话：</strong>时代有古今之分，地域有南北之别，字的写法会变，读音也会变。</div>明代陈第提出“时有古今，地有南北；字有更革，音有转移”，否定了随意改读的“叶音说”。'],
+ ['c','用古音知识判断通假字，最重要的条件是？',['字形相近','读音相同或相近','意义相同','笔画相同'],1,'通假以<b>音同音近</b>为条件。“因声求义”是清代训诂学的重大突破。'],
+ ['c','南朝时发现“四声”并提出“四声八病”说的是？',['沈约','陆机','刘勰','钟嵘'],0,'<b>沈约</b>等人把四声运用到诗文声律中，为近体诗格律的形成打下基础。']
+]},
+{name:'注疏书院',topic:'训诂·古注·工具书',glyph:'注',color:'#6a5a2a',
+ intro:['《尔雅》：训诂之祖，按义类编排','《方言》扬雄、《释名》刘熙（声训）、《说文》许慎（形训）','术语：曰/为/谓之（被释词在后）、谓（被释词在前）、犹、貌','读为/读曰破通假，读若/读如主要注音','注疏体例：传、笺、注、疏、正义、集解'],
+ qs:[
+ ['c','我国第一部按义类编排的词典是？',['《说文解字》','《尔雅》','《方言》','《释名》'],1,'<b>《尔雅》</b>被尊为“训诂之祖”，后来被列入十三经。'],
+ ['m','古书与作者连连看',[['《方言》','扬雄'],['《释名》','刘熙'],['《说文解字注》','段玉裁'],['《经传释词》','王引之']],'《方言》是第一部方言词典；《释名》专用声训推求语源；段注是说文学的最高成就；《经传释词》专门解释虚词。'],
+ ['c','《释名》解释词义主要用的是什么方法？',['形训','声训','义训','图解'],1,'<div class=plain><strong>白话：</strong>古人用“实”来说明太阳圆满充实，用“阙”（缺）来说明月亮有时会缺一块。</div><b>声训</b>是用音同音近的词来解释词义、推求语源，如“日，实也；月，阙也”。'],
+ ['c','训诂术语“读为”“读曰”主要用来做什么？',['单纯注音','破通假，用本字解释借字','解释比喻','说明语法'],1,'<div class=plain><strong>白话：</strong>“读为”常是说“这里借用的字要按另一个字来理解”；“读若”多是说“读音像某个字”。</div>“读为/读曰”用来<b>破通假</b>；“读若/读如”主要用于注音。'],
+ ['c','训诂术语“犹”一般用于什么情况？',['被释词和释词完全同义','两者意义相近而不完全相同','注音','校勘'],1,'“犹”表示两词<b>意义相近</b>或用引申义解释，相当于“等于说”。'],
+ ['c','“A谓之B”这种格式中，被解释的词是哪个？',['A','B','两者都是','都不是'],1,'<div class=plain><strong>白话：</strong>“A谓之B”就是“把A叫作B”。前面说的是意思，后面才是要解释的名称。</div>用“曰、为、谓之”时，<b>被释词在后</b>；用“谓”时，被释词在前。'],
+ ['m','注释体例连连看',[['传','毛亨《毛诗故训传》'],['笺','郑玄补充毛传'],['正义','孔颖达《五经正义》'],['集解','何晏《论语集解》']],'汉代注释称传、笺、注；唐人为经和注再作解释称“疏”或“正义”；汇集众家之说称“集解”。'],
+ ['c','清代“说文四大家”不包括谁？',['段玉裁','桂馥','王筠','王念孙'],3,'四大家是：段玉裁、桂馥、王筠、朱骏声。<b>王念孙</b>以《广雅疏证》《读书杂志》著称。'],
+ ['c','王宁先生师承陆宗达，学术渊源属于哪一学派？',['乾嘉吴派','章黄学派','桐城派','古史辨派'],1,'<b>章黄学派</b>由章太炎、黄侃开创，陆宗达承其学，王宁继之，注重说文学与训诂学。'],
+ ['c','通行本《十三经注疏》由谁主持校刻？',['阮元','纪昀','戴震','孔颖达'],0,'清嘉庆年间<b>阮元</b>主持校刻并附《校勘记》，是最通行的版本。'],
+ ['j','训诂术语“貌”通常用来解释形容词或副词，表示某种状态。',true,'<div class=plain><strong>白话：</strong>“莞尔，小笑貌”就是说，“莞尔”是微微一笑的样子。“貌”在这里是“……的样子”。</div>这种注释说的是神态，不是长相。'],
+ ['c','古书断句中“句读”的“读（dòu）”指什么？',['一句话结束','句中语意未完需要停顿的地方','读音','朗读'],1,'语意完整处为“句”，语意未完需要<b>停顿</b>处为“读”。'],
+ ['c','查古汉语词语的出处和古义，最合适的工具书是？',['《新华字典》','《辞源》','《现代汉语词典》','《英汉大词典》'],1,'<b>《辞源》</b>侧重古代词语和典故，注重书证和源流。《汉语大词典》《汉语大字典》也很常用。'],
+ ['j','“之言”“之为言”是声训常用术语，释词和被释词往往音同或音近。',true,'<div class=plain><strong>白话：</strong>“政之为言正也”是说，治理国家，重在把事情做正、做对。</div>古人借读音相近的“正”来解释“政”，这种解释方法叫“声训”。']
+]},
+{name:'礼乐书院',topic:'古代文化常识',glyph:'礼',color:'#8a3a3a',
+ intro:['称谓：自称名，称人字；伯仲叔季表排行','年龄：弱冠二十、而立三十、不惑四十、花甲六十','历法：干支纪年每六十年循环一次；朔初一、望十五、晦月末','天文：二十八宿，东青龙、西白虎、南朱雀、北玄武','职官：擢升、左迁降职、除授官、乞骸骨请退'],
+ qs:[
+ ['m','年龄称谓连连看',[['弱冠','二十岁'],['而立','三十岁'],['不惑','四十岁'],['花甲','六十岁']],'另外：耳顺六十，古稀七十，耄耋八九十，期颐一百岁。'],
+ ['c','古人称呼别人时，为表尊敬通常称他的？',['名','字','乳名','姓加名'],1,'<div class=plain><strong>白话：</strong>说到自己时用名，尊称别人时用对方的字。</div>例如诸葛亮名“亮”，字“孔明”。称他“孔明”，就是称他的字。'],
+ ['c','兄弟排行“伯仲叔季”中，“季”表示？',['老大','老二','老三','最小的'],3,'伯（孟）为长，仲为次，叔为三，<b>季为最小</b>。'],
+ ['c','农历每月十五日称为什么？',['朔','望','晦','既望'],1,'朔为初一，<b>望</b>为十五（有时十六），既望是望日后一天，晦为月末最后一天。'],
+ ['c','天干地支相配纪年，一个循环是多少年？',['12年','10年','60年','100年'],2,'十天干与十二地支依次相配，<b>六十年</b>为一甲子。'],
+ ['c','十二时辰中的“子时”相当于现在的几点？',['23点—1点','11点—13点','5点—7点','0点—2点'],0,'子时<b>23—1点</b>，午时11—13点，每个时辰相当于两小时。'],
+ ['c','古代地名中，“山南水北”称为什么？',['阴','阳','左','右'],1,'山南水北为<b>阳</b>，山北水南为阴，如衡阳在衡山之南，洛阳在洛水之北。'],
+ ['m','官职变动连连看',[['擢','提拔'],['左迁','降职'],['乞骸骨','请求退休'],['除','授予官职']],'古代多以右为尊，所以“左迁”是降职；“除”是拜官授职。'],
+ ['c','古代男子二十岁举行什么礼表示成年？',['笄礼','冠礼','婚礼','射礼'],1,'<div class=plain><strong>白话：</strong>按古代礼制，男子二十岁举行戴帽子的成人礼，女子十五岁举行插发簪的成人礼。</div>前者叫<b>冠礼</b>，后者叫笄礼。'],
+ ['c','“五经”不包括哪一部？',['《诗》','《书》','《论语》','《春秋》'],2,'五经：诗、书、礼、易、春秋。<b>《论语》</b>属于“四书”。'],
+ ['c','明清科举中，会试第一名称为？',['解元','会元','状元','探花'],1,'乡试第一叫解元，<b>会试第一叫会元</b>，殿试第一叫状元，三个都拿到叫“连中三元”。'],
+ ['j','谥号是死后根据生平评定的称号，“文”“武”是美谥，“幽”“厉”是恶谥。',true,'谥号体现褒贬，如周文王、周武王是美谥，周幽王、周厉王是恶谥。'],
+ ['c','二十八宿分为四组，东方七宿合称什么？',['青龙','白虎','朱雀','玄武'],0,'东方<b>青龙</b>、西方白虎、南方朱雀、北方玄武，每方七宿。'],
+ ['c','古代为避开君主或尊长的名字而改字，这叫什么？',['谥法','避讳','通假','反切'],1,'如唐代为<b>避</b>李世民的<b>讳</b>，“民”改用“人”，“观世音”简称“观音”。']
+]},
+{name:'声律书院',topic:'诗律·词律·文体',glyph:'律',color:'#2a4a6a',
+ intro:['近体诗：律诗八句四联，中间两联要对仗','近体诗一般押平声韵、一韵到底','“一三五不论”并不绝对，要避免“孤平”','《诗经》：风雅颂（体裁）、赋比兴（手法），共305篇','词：词牌、上下阕；小令58字以内，长调91字以上'],
+ qs:[
+ ['c','律诗中一般要求对仗的是哪两联？',['首联和尾联','颔联和颈联','只有首联','四联全部'],1,'律诗八句四联：首联、颔联、颈联、尾联，中间的<b>颔联和颈联</b>通常要对仗。'],
+ ['c','近体诗通常押什么声调的韵？',['平声韵','上声韵','去声韵','入声韵'],0,'近体诗一般押<b>平声韵</b>，一韵到底，不换韵。'],
+ ['j','“一三五不论，二四六分明”并不完全准确，比如还要避免“孤平”。',true,'<div class=plain><strong>白话：</strong>这句口诀是说，七言诗里第一、三、五个字的平仄相对灵活，第二、四、六个字要分清平仄。实际写诗时，奇数位置也不能随便改。</div>孤平：五言“平平仄仄平”第一字若用仄声，全句除韵脚外只剩一个平声，是诗家大忌。'],
+ ['c','近体诗格律定型于哪个朝代？',['汉代','南北朝','唐代','宋代'],2,'近体诗经南朝“永明体”酝酿，到<b>初唐</b>沈佺期、宋之问时定型。'],
+ ['c','《诗经》按音乐分为哪三类？',['赋、比、兴','风、雅、颂','诗、词、曲','古、近、律'],1,'<b>风雅颂</b>是体裁分类，赋比兴是表现手法，合称“六义”。'],
+ ['c','《诗经》现存多少篇？',['300篇','305篇','311篇','500篇'],1,'现存<b>305篇</b>（另有6篇笙诗有题无辞），所以常说“诗三百”。'],
+ ['c','“楚辞”作为书名，是谁把它编辑成集的？',['屈原','宋玉','刘向','王逸'],2,'西汉<b>刘向</b>辑录屈原、宋玉等人的作品为《楚辞》，东汉王逸作《楚辞章句》。'],
+ ['m','词学知识连连看',[['词牌','词的曲调名称'],['上阕','词的上片'],['小令','58字以内'],['长调','91字以上']],'清人毛先舒按字数划分：58字以内为小令，59—90字为中调，91字以上为长调。'],
+ ['c','以四字句、六字句为主，讲究对偶和声律的文体是？',['骈文','散文','古体诗','八股文'],0,'<b>骈文</b>又称“四六文”，盛行于南北朝。'],
+ ['c','一首五言律诗共有多少个字？',['20字','28字','40字','56字'],2,'五绝20字，七绝28字，<b>五律40字</b>，七律56字。'],
+ ['j','古体诗在平仄、对仗、句数上没有近体诗那样严格的规定。',true,'古体诗句数不限、可以换韵、平仄较自由，近体诗则格律严格。'],
+ ['c','“比”和“兴”的区别是？',['比是打比方，兴是先言他物引起所咏之辞','比用在开头，兴用在结尾','两者相同','比是叙述，兴是议论'],0,'<div class=plain><strong>白话：</strong>“赋”是把事情直接说出来；“比”是拿一样东西比作另一样东西；“兴”是先写别的景物，再引出真正想说的内容。</div>朱熹说的“以彼物比此物”是<b>比</b>，“先言他物以引起所咏之词”是<b>兴</b>。'],
+ ['c','杜甫“两个黄鹂鸣翠柳”的对句是？',['一行白鹭上青天','窗含西岭千秋雪','门泊东吴万里船','千里莺啼绿映红'],0,'<div class=plain><strong>白话：</strong>两只黄鹂在翠绿的柳枝间鸣叫，一行白鹭飞上蓝天。<br>其他选项：“窗含西岭千秋雪”说从窗口望去，西岭终年积雪；“门泊东吴万里船”说门前停着远行东吴的船；“千里莺啼绿映红”说辽阔的江南莺声处处，绿叶映衬着红花。</div>“两个”对“一行”，“黄鹂”对“白鹭”，“鸣”对“上”，“翠柳”对“青天”，词性相同、平仄相对，这就是<b>对仗</b>。']
+]},
+{name:'文选书院',topic:'文选·名篇名句',glyph:'忘',color:'#3a3a3a',
+ intro:['《左传》编年体：郑伯克段于鄢、曹刿论战、烛之武退秦师','《战国策》国别体：冯谖客孟尝君、触龙说赵太后','诸子：《论语》语录体，《孟子》《庄子》《荀子》','《史记》纪传体通史130篇','《诗经》《楚辞》与汉代散文《过秦论》'],
+ qs:[
+ ['m','名句出处连连看',[['多行不义必自毙','《左传》'],['狡兔有三窟','《战国策》'],['学而时习之','《论语》'],['青，取之于蓝而青于蓝','《荀子》']],'<div class=plain><strong>白话：</strong>① 坏事做多了，必定自取灭亡。<br>② 聪明的兔子有三个藏身的洞，比喻给自己多留几条退路。<br>③ 学了知识，还要按时温习、练习。<br>④ 靛青从蓝草中提取，颜色却比蓝草更深。</div>分别出自《郑伯克段于鄢》《冯谖客孟尝君》《论语·学而》《荀子·劝学》。'],
+ ['c','《曹刿论战》中“一鼓作气，再而衰，三而竭”讲的是什么？',['粮草','士气','地形','天时'],1,'<div class=plain><strong>白话：</strong>第一次击鼓能鼓起士气，第二次击鼓时士气就减弱了，第三次就耗尽了。</div>“再”指第二次。“再”和“三”后面都省略了“鼓”，也就是击鼓。'],
+ ['c','“老吾老，以及人之老；幼吾幼，以及人之幼”出自？',['《孟子·齐桓晋文之事》','《论语·季氏》','《荀子·王制》','《礼记·礼运》'],0,'<div class=plain><strong>白话：</strong>尊敬自家的老人，也要同样尊敬别人家的老人；爱护自家的孩子，也要同样爱护别人家的孩子。</div>孟子把这种从关爱家人做起、进而关爱别人的做法叫作<b>推恩</b>。'],
+ ['c','“北冥有鱼，其名为鲲”出自《庄子》哪一篇？',['《齐物论》','《逍遥游》','《养生主》','《秋水》'],1,'<div class=plain><strong>白话：</strong>北方的大海里有一条鱼，名字叫鲲。“冥”在这里指大海。</div>出自<b>《逍遥游》</b>，表达追求无所依凭的绝对自由。'],
+ ['c','“庖丁解牛”的故事出自《庄子》哪一篇？',['《逍遥游》','《养生主》','《人间世》','《马蹄》'],1,'<div class=plain><strong>白话：</strong>一位名叫丁的厨师分解牛的身体。“庖”指厨师，“解”指分解。</div>《养生主》写他顺着牛的骨节下刀，借这个故事说明做事要顺应事物本来的规律。'],
+ ['c','《史记》是什么体例的史书？',['编年体','国别体','纪传体','纪事本末体'],2,'司马迁首创<b>纪传体</b>通史，共130篇：本纪12、表10、书8、世家30、列传70。'],
+ ['c','《左传》是什么体例的史书？',['纪传体','编年体','国别体','断代史'],1,'相传为春秋左丘明所作，按年记事，属<b>编年体</b>，是解释《春秋》的“春秋三传”之一。'],
+ ['c','“父母之爱子，则为之计深远”出自哪篇？',['《触龙说赵太后》','《冯谖客孟尝君》','《邹忌讽齐王纳谏》','《烛之武退秦师》'],0,'<div class=plain><strong>白话：</strong>父母爱孩子，就会替孩子作长远打算。“之”在“为之”里指孩子。</div>出自《战国策·赵策》，<b>触龙</b>劝赵太后让长安君到齐国做人质。'],
+ ['c','《烛之武退秦师》中烛之武说服秦伯的关键是？',['以武力威胁','指出灭郑对秦无益反而有害','献上美女','许诺割地给晋'],1,'<div class=plain><strong>白话：</strong>“邻之厚，君之薄也”是说，邻国晋国的实力增强了，您秦国的实力也就相对减弱了。</div>烛之武提醒秦伯，灭掉郑国，得好处的是晋国，不是秦国。'],
+ ['c','“风马牛不相及”出自哪一篇？',['《齐桓公伐楚》','《郑伯克段于鄢》','《晋灵公不君》','《宫之奇谏假道》'],0,'<div class=plain><strong>白话：</strong>两地相隔很远，连走失的牛马都跑不到对方那里。现在常比喻两件事毫不相干。</div>这是《左传·僖公四年》中楚国使者对齐桓公说的话。“唇亡齿寒”出自《宫之奇谏假道》，意思是没了嘴唇，牙齿就会受凉，比喻双方互相依存。'],
+ ['c','“路漫漫其修远兮，吾将上下而求索”出自？',['《九歌》','《离骚》','《天问》','《九章》'],1,'<div class=plain><strong>白话：</strong>前面的路还很漫长，我要到处探寻，寻找心中的理想。“修”在这里是长的意思。</div>出自屈原<b>《离骚》</b>，表达上下求索、追求理想的坚定意志。'],
+ ['c','《论语》的文体是？',['语录体','编年体','寓言体','赋体'],0,'由孔子弟子及再传弟子记录孔子及其弟子的言行，属<b>语录体</b>。'],
+ ['c','“仁义不施而攻守之势异也”是哪篇文章的结论？',['《过秦论》','《六国论》','《阿房宫赋》','《谏逐客书》'],0,'<div class=plain><strong>白话：</strong>秦朝没有施行仁政，而夺取天下和守住天下的形势又不一样了。</div>贾谊在<b>《过秦论》</b>中指出，秦统一天下后，仍沿用过去夺取天下时的做法，没有改用仁政来治理百姓。'],
+ ['j','《战国策》经西汉刘向整理编订并定名。',true,'<b>刘向</b>整理编订，是国别体史书，记载战国时期谋臣策士的言论和活动。'],
+ ['c','“淇则有岸，隰则有泮”出自《诗经》哪一篇？',['《关雎》','《氓》','《硕鼠》','《蒹葭》'],1,'<div class=plain><strong>白话：</strong>淇水还有河岸，低湿的洼地也有边界。</div>“隰”指低湿的地方，“泮”指边界。《卫风·<b>氓</b>》里的女子用有边界的河流和洼地，反衬自己的痛苦仿佛没有尽头。']
+]}
+];
+const MIXED={name:'综合练习',topic:'九院混合·随机十五题',glyph:'综',color:'#8a1f1f',
+ intro:['从九座书院的题库中随机抽取十五题','适合在各专题之间切换复习，答完每题都可查看讲解']};
+
+/* ======================= 数据整理 ======================= */
+const QMAP={},ALLQ=[];
+CH.forEach((c,ci)=>{c.qs=c.qs.map((r,i)=>{let q;
+ if(r[0]==='c')q={t:'c',q:r[1],o:r[2],a:r[3],e:r[4]};
+ else if(r[0]==='j')q={t:'j',q:r[1],a:r[2],e:r[3]};
+ else q={t:'m',q:r[1],p:r[2],e:r[3]};
+ q.id=ci+'-'+i;q.ch=ci;QMAP[q.id]=q;ALLQ.push(q);return q;});});
+
+/* ======================= 存档 ======================= */
+const SK='gwh_save_v1';
+function defSave(){return{mastered:{},wrong:{},sound:true}}
+let S=(()=>{try{const d=JSON.parse(localStorage.getItem(SK));if(d)return Object.assign(defSave(),d)}catch(e){}return defSave()})();
+function save(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
+function masteredCount(ci){return CH[ci].qs.filter(q=>S.mastered[q.id]).length}
+function allMastered(){return ALLQ.filter(q=>S.mastered[q.id]).length}
+
+/* ======================= 工具 ======================= */
+const $=s=>document.querySelector(s);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function strip(h){return h.replace(/<[^>]+>/g,'')}
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1600)}
+
+/* ======================= 音效 ======================= */
+let AC=null;
+function tone(f,d,type,v,slide){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+ if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SFX={
+ click(){tone(520,.05,'square',.04)},
+ ok(){tone(587,.12,'triangle',.18);setTimeout(()=>tone(880,.22,'triangle',.18),90)},
+ bad(){tone(220,.35,'sawtooth',.1,90)}
+};
+
+/* ======================= 屏幕适配 ======================= */
+const stage=$('#stage');let SCALE=1;
+function fit(){SCALE=Math.min(innerWidth/540,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${SCALE})`}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
+
+/* ======================= 场景切换 ======================= */
+let curScreen='menu',libFrom='menu';
+function show(id){curScreen=id;document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===id));
+ if(id==='menu')renderMenu();if(id==='map')renderMap();if(id==='library')renderLib();if(id==='wrong')renderWrong()}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{SFX.click();const g=b.dataset.go;if(g==='library'||g==='wrong')libFrom=curScreen;show(g)}));
+$('#libBack').onclick=()=>{SFX.click();show(libFrom==='library'||libFrom==='wrong'?'menu':libFrom)};
+$('#wrBack').onclick=()=>{SFX.click();show(libFrom==='library'||libFrom==='wrong'?'menu':libFrom)};
+
+function renderMenu(){
+ $('#menuProgress').textContent=`已答对 ${allMastered()} / ${ALLQ.length} 道不同题目`;
+ $('#sndBtn').textContent='音效：'+(S.sound?'开':'关');
+}
+$('#sndBtn').onclick=()=>{S.sound=!S.sound;save();renderMenu();SFX.click()};
+
+/* ======================= 专题选择 ======================= */
+function renderMap(){
+ $('#mapHud').innerHTML=`<span class="chip">全部开放</span><span class="chip">已答对 <b>${allMastered()}</b> / ${ALLQ.length} 题</span>`;
+ $('#mapList').innerHTML=CH.concat(MIXED).map((c,i)=>{
+  const mixed=c===MIXED,total=mixed?ALLQ.length:c.qs.length,m=mixed?allMastered():masteredCount(i);
+  return `<button class="node" data-i="${i}">
+   <span class="ng" style="background:${c.color}">${c.glyph}</span>
+   <span class="ninfo"><span class="nname">${c.name}</span>
+   <span class="ntopic">${c.topic}</span>
+   <span class="bar"><i style="width:${total?Math.round(m/total*100):0}%"></i></span>
+   <span class="nmast">已答对 ${m} / ${total} 题</span></span></button>`;
+ }).join('');
+ $('#mapList').querySelectorAll('.node').forEach(n=>n.onclick=()=>{SFX.click();openIntro(+n.dataset.i)});
+}
+
+let introIdx=0;
+function openIntro(i){
+ introIdx=i;
+ const c=CH[i]||MIXED,total=c.qs?c.qs.length:ALLQ.length,m=c.qs?masteredCount(i):allMastered();
+ $('#inTitle').textContent=c.name;$('#inSeal').textContent=c.glyph;$('#inSeal').style.background=c.color;
+ $('#inTopic').textContent=c.topic;
+ $('#inList').innerHTML=c.intro.map(t=>`<li>${t}</li>`).join('');
+ $('#inStat').textContent=`共 ${total} 题 · 已答对 ${m} 题 · 每组 ${Math.min(c.qs?8:15,total)} 题`;
+ show('intro');
+}
+$('#inGo').onclick=()=>{SFX.click();startRound(introIdx)};
+
+/* ======================= 自由练习 ======================= */
+let R=null;
+function startRound(ci=null){
+ const c=CH[ci],wrong=ci===null;
+ const pool=wrong?Object.keys(S.wrong).map(id=>QMAP[id]).filter(Boolean):c?c.qs:ALLQ;
+ const questions=shuffle([...pool]);
+ if(c)questions.sort((a,b)=>Number(!!S.mastered[a.id])-Number(!!S.mastered[b.id]));
+ const picked=questions.slice(0,wrong?10:c?8:15);
+ if(!picked.length){toast('没有可练的题目');return}
+ R={ci,questions:picked,index:0,correct:0,wrongQs:[],cur:null,answered:false};
+ $('#pTopic').textContent=wrong?'错题重练':(c||MIXED).name;
+ $('#pBar').style.width='0%';
+ show('practice');nextQ();
+}
+function nextQ(){
+ R.cur=R.questions[R.index];R.answered=false;
+ $('#pProgress').textContent=`第 ${R.index+1} / ${R.questions.length} 题`;
+ $('#fb').classList.remove('on');$('#qbody').hidden=false;
+ renderQ();$('#practice .qpanel').scrollTop=0;
+}
+function renderQ(){
+ const q=R.cur,body=$('#qbody');
+ $('#qtag').textContent={c:'单选',j:'判断',m:'连连看'}[q.t];
+ $('#qtext').innerHTML=q.q;body.innerHTML='';
+ if(q.t==='c'){
+  const box=document.createElement('div');box.className='opts';
+  shuffle(q.o.map((_,i)=>i)).forEach((oi,k)=>{const b=document.createElement('button');b.className='opt';b.dataset.oi=oi;
+   b.textContent='ＡＢＣＤ'[k]+'　'+q.o[oi];b.onclick=()=>{if(R.answered)return;const ok=oi===q.a;
+    b.classList.add(ok?'right':'wrong');if(!ok)box.querySelector(`[data-oi="${q.a}"]`).classList.add('right');answer(ok)};box.appendChild(b)});
+  body.appendChild(box);
+ }else if(q.t==='j'){
+  const box=document.createElement('div');box.className='jrow';
+  [[true,'√　正确'],[false,'×　错误']].forEach(([v,t])=>{const b=document.createElement('button');b.className='opt';b.textContent=t;
+   b.onclick=()=>{if(R.answered)return;const ok=v===q.a;b.classList.add(ok?'right':'wrong');answer(ok)};box.appendChild(b)});
+  body.appendChild(box);
+ }else{
+  const hint=document.createElement('div');hint.className='mhint';hint.textContent='选择一项，再选另一列对应的一项';body.appendChild(hint);
+  const grid=document.createElement('div');grid.className='mgrid';
+  const L=shuffle(q.p.map((p,i)=>({s:p[0],i}))),Rr=shuffle(q.p.map((p,i)=>({s:p[1],i})));
+  R.m={sel:null,done:0,grid};
+  for(let r=0;r<q.p.length;r++){[[L[r],'L'],[Rr[r],'R']].forEach(([it,side])=>{const b=document.createElement('button');b.className='opt';b.textContent=it.s;b.dataset.i=it.i;b.dataset.s=side;
+   b.onclick=()=>matchClick(b);grid.appendChild(b)})}
+  body.appendChild(grid);
+ }
+}
+function matchClick(b){
+ if(R.answered||b.classList.contains('done'))return;const M_=R.m;SFX.click();
+ if(!M_.sel||M_.sel.dataset.s===b.dataset.s){if(M_.sel)M_.sel.classList.remove('sel');M_.sel=b;b.classList.add('sel');return}
+ const a=M_.sel;M_.sel=null;a.classList.remove('sel');
+ if(a.dataset.i===b.dataset.i){a.classList.add('done');b.classList.add('done');M_.done++;tone(660+M_.done*80,.1,'triangle',.12);if(M_.done===R.cur.p.length)answer(true)}
+ else answer(false);
+}
+function answer(ok){
+ if(R.answered)return;
+ R.answered=true;
+ const q=R.cur;
+ if(ok){
+  R.correct++;S.mastered[q.id]=1;delete S.wrong[q.id];SFX.ok();
+ }else{
+  R.wrongQs.push(q);S.wrong[q.id]=(S.wrong[q.id]||0)+1;SFX.bad();
+ }
+ save();
+ $('#pBar').style.width=`${(R.index+1)/R.questions.length*100}%`;
+ $('#fbt').textContent=ok?'答对了！':'答错了，已加入错题本';
+ $('#fbt').className='fbt '+(ok?'ok':'bad');
+ $('#fbans').innerHTML=ansText(q);
+ $('#fbe').innerHTML=q.e;
+ $('#fbNext').textContent=R.index+1===R.questions.length?'查看小结':'下一题';
+ $('#qbody').hidden=true;$('#fb').classList.add('on');
+ $('#practice .qpanel').scrollTop=0;
+ $('#fbNext').focus({preventScroll:true});
+}
+function ansText(q){
+ if(q.t==='c')return '正确答案：'+q.o[q.a];
+ if(q.t==='j')return '正确答案：'+(q.a?'正确':'错误');
+ return q.p.map(p=>p[0]+' — '+p[1]).join('<br>');
+}
+$('#fbNext').onclick=()=>{
+ if(!R.answered||curScreen!=='practice')return;
+ SFX.click();
+ if(++R.index===R.questions.length)endRound();else nextQ();
+};
+$('#pBack').onclick=()=>{SFX.click();show(R.ci===null?'wrong':'intro')};
+function endRound(){
+ $('#rInfo').innerHTML=`${$('#pTopic').textContent}<br>本组 ${R.questions.length} 题 · 答对 ${R.correct} 题 · 答错 ${R.wrongQs.length} 题`+
+  (R.wrongQs.length?`<div style="text-align:left;font-size:19px;margin-top:8px;border-top:1px dashed #8a7458;padding-top:6px">建议复习：<br>${R.wrongQs.map(q=>'· '+strip(q.q)).join('<br>')}</div>`:'');
+ const hasWrong=Object.keys(S.wrong).some(id=>QMAP[id]);
+ $('#rWrong').hidden=!hasWrong;
+ $('#rAgain').hidden=R.ci===null&&!hasWrong;
+ show('result');$('#rInfo').scrollTop=0;
+}
+$('#rAgain').onclick=()=>{SFX.click();startRound(R.ci)};
+$('#rWrong').onclick=()=>{SFX.click();libFrom='map';show('wrong')};
+
+/* ======================= 藏书阁 ======================= */
+let libTab=0;
+function cardHTML(q,extra){
+ return `<div class="card">${extra||''}<div class="cq">${q.q}</div><div class="ca">${ansText(q)}</div><div class="ce">${q.e}</div></div>`;
+}
+function renderLib(){
+ $('#libTabs').innerHTML=CH.map((c,i)=>`<span class="tab ${i===libTab?'on':''}" data-i="${i}">${c.name}</span>`).join('');
+ $('#libTabs').querySelectorAll('.tab').forEach(t=>t.onclick=()=>{libTab=+t.dataset.i;SFX.click();renderLib()});
+ const c=CH[libTab];
+ $('#libSum').innerHTML=`${c.topic}　本院 ${c.qs.length} 张知识卡 · 全书 ${ALLQ.length} 张`;
+ $('#libList').innerHTML=`<div class="card" style="background:#f6ecd4"><div class="cq">开卷提要</div><div class="ce">${c.intro.map(t=>'· '+t).join('<br>')}</div></div>`+c.qs.map(q=>cardHTML(q)).join('');
+ $('#libList').scrollTop=0;
+}
+
+/* ======================= 错题本 ======================= */
+function renderWrong(){
+ const ids=Object.keys(S.wrong).filter(id=>QMAP[id]).sort((a,b)=>S.wrong[b]-S.wrong[a]);
+ $('#wrSum').textContent=ids.length?`共 ${ids.length} 道错题，答对即可移出错题本`:'';
+ $('#wrGo').disabled=!ids.length;
+ $('#wrList').innerHTML=ids.length?ids.map(id=>cardHTML(QMAP[id],`<span class="cw">${CH[QMAP[id].ch].name}·错${S.wrong[id]}次</span>`)).join(''):'<div class="empty">错题本空空如也<br>继续保持！</div>';
+}
+$('#wrGo').onclick=()=>{SFX.click();startRound()};
+
+fit();renderMenu();
+</script>
+</body>
+</html>
